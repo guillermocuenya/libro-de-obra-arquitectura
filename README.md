@@ -1,73 +1,47 @@
-# Libro de Obra Digital
+# 🏗️ Libro de Obra Digital
 
-Sistema web (PWA) que automatiza el **Libro de Obra** a partir de la planilla Excel `LIBRO DE OBRA P01.xlsx`.
-Proyecto interdisciplinario **Arquitectura × Desarrollo de Software**.
+> Offline-first PWA that digitizes the **construction site logbook** for architects: quality checklists, daily log with weather, Gantt planning, budgets and progress certificates.
 
-## Despliegue en Netlify
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=white) ![PWA](https://img.shields.io/badge/PWA-5A0FC8?style=flat-square&logo=pwa&logoColor=white) ![IndexedDB](https://img.shields.io/badge/IndexedDB-4479A1?style=flat-square) ![SheetJS](https://img.shields.io/badge/SheetJS-217346?style=flat-square)
 
-Es un sitio estático: no necesita compilación.
+![Libro de Obra Digital](docs/screenshot.png)
 
-**Opción A — Arrastrar y soltar**
-1. Entrá a https://app.netlify.com/drop
-2. Arrastrá la carpeta `libro-de-obra` completa.
+## Overview
+An interdisciplinary project between the **Architecture** and **Software Development** programs. It turns the paper/Excel logbook used on construction sites into a mobile-first web app that works on site, even without connectivity. The data model was generated from the original Excel workbook (52 checklists, 1,283 inspection items, 16 chapters).
 
-**Opción B — Desde GitHub**
-1. Subí esta carpeta a un repositorio.
-2. En Netlify: *Add new site → Import from Git*, elegí el repo.
-3. Build command: *(vacío)* · Publish directory: `.` (ya está configurado en `netlify.toml`).
-
-Prueba local: `python3 -m http.server 8080` y abrir http://localhost:8080
-
-## Funcionalidades
-
-| Módulo | Qué hace |
+## Key features
+| Module | What it does |
 |---|---|
-| Panel | Avance general, KPIs, curva de avance planificado vs. real, clima con alertas para hormigonado, alertas (ART vencidas, atrasos, observaciones, órdenes vencidas) |
-| Datos de la obra | Hoja "Datos": domicilio, catastro, expedientes del Colegio y municipal, plazos, portada |
-| Actores y personal | Comitente, proyectista, director y representante técnico, administrador, con firma digital. Mano de obra con control de vencimiento de ART |
-| Tareas previas | Checklist de la hoja "Tareas previas de proyecto" |
-| Planillas de control | 52 planillas / 1.283 ítems del Excel en 16 capítulos. Por ítem: estado (conforme, observado, en proceso, N/A), fecha, S/Plano, seguridad, valor medido, observaciones y fotos con la cámara. Búsqueda global, filtros, rubros personalizados |
-| Planificación | Gantt por rubro con planificación automática, barras de avance real y detección de atrasos |
-| Bitácora diaria | Entradas con clima real del día (Open-Meteo), personal, rubros trabajados y fotos |
-| Órdenes y notas | Órdenes de servicio y notas de pedido numeradas, con plazo, estado y firma |
-| Fotos | Galería por rubro con portada, edición y descarga |
-| Actas | Inicio, recepción provisoria y definitiva, autocompletadas y con firmas |
-| Imprimir y exportar | Libro completo en PDF (vía impresión), Excel (.xlsx), respaldo .json con fotos e importación |
-| Presupuesto | Cómputo por ítem vinculado a cada planilla, coeficiente de pase (gastos generales, beneficio, IVA), incidencia por capítulo y costo por m² |
-| Certificados de avance | Certificación mensual que toma el avance de las planillas al cierre del período, con redeterminación por índice, amortización de anticipo, fondo de reparo, curva de inversión y PDF |
-| Calculadoras | Hormigón, mampostería, pisos/revestimientos, pintura, escalera (Blondel), pendientes, hierros |
+| Dashboard | KPIs, planned vs. actual progress curve, weather alerts for concrete pouring, alerts for expired insurance, delays and overdue orders |
+| Quality checklists | 52 checklists / 1,283 items; status, date, measured values, notes and photos from the phone camera; global search and filters |
+| Planning | Auto-scheduled Gantt by trade with actual progress and delay detection |
+| Daily log | Entries with real weather (Open-Meteo API), staff, trades and photos |
+| Orders & notes | Numbered service orders and requests with deadlines, status and digital signature |
+| Certificates | Monthly progress certificates from checklist data, price adjustment, advance amortization, retention fund, investment curve and PDF |
+| Budget | Item-level costing linked to checklists, markup coefficient, cost per m² |
+| Export | Full logbook to PDF, Excel (.xlsx via SheetJS) and JSON backup with photos |
+| Calculators | Concrete, masonry, flooring, paint, stairs (Blondel), slopes, rebar |
 
-## Datos y privacidad
+## Architecture
+- **Static PWA** (service worker + manifest): installable and fully offline after first load.
+- **Local-first data** in **IndexedDB** — no server, no accounts; JSON backup/restore to move between devices.
+- Hand-written SVG charts and Gantt, signature capture, camera input.
+- Weather integration with the public Open-Meteo API.
 
-Todo se guarda en el navegador del dispositivo (IndexedDB). No hay servidor ni cuentas.
-Para pasar una obra a otro equipo: **Imprimir y exportar → Respaldo completo (.json)** y luego **Importar respaldo**.
-Funciona sin conexión una vez cargado (service worker); el clima requiere internet.
-
-## Personalización
-
-- `js/config.js`: nombre, institución, carreras y equipo (aparecen en la portada y en "Acerca del proyecto").
-- `js/template.js`: planillas generadas desde el Excel (capítulos, rubros e ítems). Se puede regenerar o editar a mano.
-- Colores y tipografía: variables CSS al inicio de `css/styles.css`.
-
-## Estructura
-
+## Run locally
+```bash
+python3 -m http.server 8080   # http://localhost:8080
 ```
-index.html            Shell de la aplicación
-css/styles.css        Estilos (claro/oscuro, responsive, impresión)
-js/template.js        Planillas del libro (datos)
-js/config.js          Configuración institucional
-js/ui.js              Utilidades, iconos, gráficos SVG, modales, firma
-js/store.js           IndexedDB, modelo, estadísticas, clima, alertas
-js/demo.js            Obra de demostración
-js/views-*.js         Vistas (views-economia.js: presupuesto y certificados)
-js/app.js             Enrutador, layout, inicio y panel
-vendor/xlsx.full.min.js  SheetJS (exportación Excel)
-sw.js, manifest.webmanifest  PWA instalable / offline
-```
+Load the built-in demo project from the home screen to explore all modules.
 
-## A revisar por la cátedra de Arquitectura
+## Deploy
+Static site, no build step: Netlify (config in `netlify.toml`) or GitHub Pages.
 
-- Textos legales de las actas (el Excel cita “Art. 1646 y 1647 bis del Código Civil”; el campo es editable).
-- Rendimientos de las calculadoras (son orientativos).
-- Esquema de certificación (redeterminación, anticipo, fondo de reparo) y precios de ejemplo de la demo.
-- Duraciones por capítulo de la planificación automática (`DUR` y `START_OFF` en `js/store.js`).
+📘 Detailed guide (Spanish): [docs/GUIA.md](docs/GUIA.md)
+
+---
+
+## Author
+
+**Guillermo Cuenya** — Senior QA Automation Engineer / SDET · Telecommunications Engineer  
+[LinkedIn](https://www.linkedin.com/in/guillermoadriancuenya/) · [GitHub](https://github.com/gcuenya1)
